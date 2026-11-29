@@ -74,3 +74,7 @@ camera → MediaPipe → gesture state (move / lock / click)
 ```bash
 npm run build:mac     # compiles the Swift helper, builds, packages to dist/
 ```
+
+## Tech debt / TODO
+
+- [ ] **Eye-direction cursor (testing):** try pointing the cursor with eye/gaze direction instead of (or combined with) the index finger. Needs MediaPipe Face Landmarker (iris landmarks) + calibration; evaluate accuracy and latency before adopting.
