@@ -26,40 +26,51 @@ npm run dev
 | `npm run lint` | Run ESLint |
 | `npm run format` | Run Prettier |
 
+## What it does
+
+Control the Mac cursor with your index finger, using MediaPipe hand tracking.
+
+- **Move**: index finger out, other fingers curled
+- **Click**: touch index to thumb (cursor freezes first so it doesn't wobble)
+- **Grid**: a draggable, resizable box on the camera feed (screen aspect ratio); its corners map to the screen corners
+- **Sensitivity**: fine-tune on top of the grid
+- **Drag**: inertia, the cursor eases in and glides to a stop
+- **Stickiness**: cursor is pulled toward nearby buttons and links (uses the macOS Accessibility API)
+
+Needs Camera and Accessibility permission (System Settings → Privacy & Security).
+
 ## File structure
 
 ```
 air-control/
-├─ package.json
-├─ electron.vite.config.ts
-├─ electron-builder.yml
-├─ eslint.config.mjs
-├─ tsconfig.json
-├─ tsconfig.node.json      (main + preload)
-├─ tsconfig.web.json       (renderer)
-├─ .editorconfig
-├─ .prettierrc.yaml
-├─ .vscode/                (launch, settings, extensions)
-├─ build/                  (app icons, mac entitlements)
-├─ resources/              (static assets bundled with app)
+├─ build/entitlements.mac.plist   camera entitlement
+├─ native/axhelper.swift          Accessibility helper (finds buttons near a point)
+├─ resources/                     icon, compiled axhelper (gitignored)
 └─ src/
-   ├─ main/                ← Electron main process
-   │   └─ index.ts
-   ├─ preload/             ← secure bridge
-   │   ├─ index.ts
-   │   └─ index.d.ts
-   └─ renderer/            ← Vite + React app
-       ├─ index.html
-       └─ src/
-           ├─ main.tsx
-           ├─ App.tsx
-           ├─ assets/
-           ├─ components/
-           └─ env.d.ts
+   ├─ main/index.ts               permissions, cursor move/click, helper process
+   ├─ preload/                    window.api bridge + types
+   └─ renderer/
+      ├─ public/mediapipe/        hand model + WASM (bundled offline)
+      └─ src/
+         ├─ App.tsx               camera loop, gesture states, settings UI
+         ├─ components/GridOverlay.tsx
+         └─ lib/
+            ├─ gesture.ts         finger checks, pinch, grid mapping
+            ├─ cursor.ts          drag / inertia physics
+            └─ sticky.ts          button magnetism
 ```
 
 ## Process flow
 
 ```
-renderer (React)  ⇄  preload (contextBridge)  ⇄  main (Node/OS access)
+camera → MediaPipe → gesture state (move / lock / click)
+       → grid mapping → stickiness → drag physics
+       → IPC → main → nut-js moves/clicks the cursor
+                    ↘ axhelper (Swift): "what button is here?"
+```
+
+## Build the Mac app
+
+```bash
+npm run build:mac     # compiles the Swift helper, builds, packages to dist/
 ```
