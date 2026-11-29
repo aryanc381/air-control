@@ -1,8 +1,17 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  getPermissions: (): Promise<{ camera: string; accessibility: boolean }> =>
+    ipcRenderer.invoke('permissions:status'),
+  requestPermissions: (): Promise<{ camera: string; accessibility: boolean }> =>
+    ipcRenderer.invoke('permissions:request'),
+  moveCursor: (x: number, y: number): void => ipcRenderer.send('cursor:move', x, y),
+  queryElement: (nx: number, ny: number, marginPx: number): Promise<unknown> =>
+    ipcRenderer.invoke('ui:query', nx, ny, marginPx),
+  clickCursor: (): void => ipcRenderer.send('cursor:click')
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise
