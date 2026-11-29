@@ -1,5 +1,5 @@
-appId: com.electron.app
-productName: air-control
+appId: com.aryan.aircontrol
+productName: Air Control
 directories:
   buildResources: build
 files:
@@ -11,6 +11,8 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
   - resources/**
+  - '**/*.node'
+  - node_modules/@nut-tree-fork/**
 win:
   executableName: air-control
 nsis:
@@ -21,8 +23,7 @@ nsis:
 mac:
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
+    - NSCameraUsageDescription: Air Control uses the camera to track your hand gestures.
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
